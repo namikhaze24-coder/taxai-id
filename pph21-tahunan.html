@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaxAI-ID - PPh 21 Tahunan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:22px 16px;font-family:Arial,sans-serif;background:#101827;color:#f1f5f9}
+main{max-width:540px;margin:auto}
+h1{color:#60a5fa}
+.card{background:#1e293b;padding:20px;border-radius:16px;margin:18px 0}
+label{display:block;margin:16px 0 8px}
+input,select,button{width:100%;padding:14px;border-radius:9px;font-size:16px}
+input,select{background:#0f172a;color:white;border:1px solid #475569}
+button{background:#2563eb;color:white;border:0;font-weight:bold;margin-top:20px}
+.result{display:none}
+.amount{font-size:23px;color:#4ade80;font-weight:bold}
+.small{color:#cbd5e1;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+<h1>TaxAI-ID 🇮🇩</h1>
+<p>Kalkulator PPh Pasal 21 Tahunan</p>
+
+<section class="card">
+<h3>Data Penghasilan</h3>
+<label>Penghasilan Bruto Setahun (Rp)</label>
+<input id="gross" type="number" min="0" placeholder="120000000">
+
+<label>Iuran Pensiun Setahun (Rp)</label>
+<input id="pension" type="number" min="0" value="0">
+
+<label>Status PTKP</label>
+<select id="ptkp">
+<option value="54000000">TK/0 - Rp54.000.000</option>
+<option value="58500000">TK/1 - Rp58.500.000</option>
+<option value="63000000">TK/2 - Rp63.000.000</option>
+<option value="67500000">TK/3 - Rp67.500.000</option>
+<option value="58500000">K/0 - Rp58.500.000</option>
+<option value="63000000">K/1 - Rp63.000.000</option>
+<option value="67500000">K/2 - Rp67.500.000</option>
+<option value="72000000">K/3 - Rp72.000.000</option>
+</select>
+
+<label>PPh 21 Dipotong Sebelumnya (Rp)</label>
+<input id="previous" type="number" min="0" value="0">
+
+<button onclick="calculate()">HITUNG PPH 21</button>
+</section>
+
+<section class="card result" id="result">
+<h3>Hasil Perhitungan</h3>
+<p class="small">Biaya Jabatan</p>
+<div class="amount" id="job">Rp0</div>
+<p class="small">Penghasilan Neto Setahun</p>
+<div class="amount" id="net">Rp0</div>
+<p class="small">Penghasilan Kena Pajak (PKP)</p>
+<div class="amount" id="pkp">Rp0</div>
+<hr>
+<p class="small">PPh 21 Terutang Setahun</p>
+<div class="amount" id="annual">Rp0</div>
+<p class="small">PPh 21 Masa Pajak Terakhir</p>
+<div class="amount" id="final">Rp0</div>
+<p class="small" id="detail"></p>
+<p class="small" id="status"></p>
+</section>
+
+<section class="card">
+<h3>Dasar Hukum</h3>
+<p class="small">UU PPh sebagaimana telah diubah dan PMK Nomor 168 Tahun 2023.</p>
+<p class="small">Perhitungan ini merupakan simulasi sederhana dan perlu disesuaikan dengan ketentuan perpajakan yang berlaku.</p>
+</section>
+</main>
+
+<script>
+function rupiah(n){
+return new Intl.NumberFormat('id-ID',{
+style:'currency',currency:'IDR',
+maximumFractionDigits:0
+}).format(n);
+}
+function calculate(){
+const gross=Number(document.getElementById('gross').value);
+const pension=Number(document.getElementById('pension').value);
+const ptkp=Number(document.getElementById('ptkp').value);
+const previous=Number(document.getElementById('previous').value);
+
+if(!Number.isFinite(gross)||gross<0||pension<0||previous<0){
+alert('Periksa kembali data yang dimasukkan.');
+return;
+}
+const job=Math.min(gross*0.05,6000000);
+const net=Math.max(0,gross-job-pension);
+const pkp=Math.max(0,Math.floor((net-ptkp)/1000)*1000);
+const layers=[
+[60000000,0.05],
+[190000000,0.15],
+[250000000,0.25],
+[4500000000,0.30],
+[Infinity,0.35]
+];
+let remaining=pkp;
+let tax=0;
+let last=0;
+for(const [limit,rate] of layers){
+const part=Math.min(remaining,limit);
+tax+=part*rate;
+remaining-=part;
+if(remaining<=0)break;
+}
+last=tax-previous;
+document.getElementById('job').textContent=rupiah(job);
+document.getElementById('net').textContent=rupiah(net);
+document.getElementById('pkp').textContent=rupiah(pkp);
+document.getElementById('annual').textContent=rupiah(tax);
+document.getElementById('final').textContent=rupiah(last);
+document.getElementById('detail').textContent=
+'PPh 21 tahunan dikurangi pemotongan sebelumnya.';
+document.getElementById('status').textContent=
+last>=0?'PPh 21 yang masih harus dipotong: '+rupiah(last):
+'Kelebihan pemotongan: '+rupiah(Math.abs(last));
+document.getElementById('result').style.display='block';
+}
+</script>
+</body>
+</html>
