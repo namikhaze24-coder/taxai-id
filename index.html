@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaxAI-ID - PPh 21 TER</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:24px 16px;
+font-family:Arial,sans-serif;
+background:#101827;color:#f1f5f9
+}
+main{max-width:520px;margin:auto}
+h1{color:#60a5fa}
+.card{
+background:#1e293b;padding:20px;
+border-radius:16px;margin:18px 0
+}
+label{display:block;margin:16px 0 8px}
+input,select,button{
+width:100%;padding:14px;border-radius:9px;
+font-size:16px
+}
+input,select{
+background:#0f172a;color:white;
+border:1px solid #475569
+}
+button{
+background:#2563eb;color:white;
+border:0;font-weight:bold;margin-top:20px
+}
+.result{display:none}
+.amount{font-size:25px;color:#4ade80;font-weight:bold}
+.small{color:#cbd5e1;font-size:13px;line-height:1.6}
+footer{font-size:12px;color:#94a3b8}
+</style>
+</head>
+<body>
+<main>
+<h1>TaxAI-ID 🇮🇩</h1>
+<p>Kalkulator PPh Pasal 21 - TER</p>
+
+<section class="card">
+<h3>Data Penghasilan</h3>
+
+<label>Penghasilan Bruto Bulanan (Rp)</label>
+<input id="gross" type="number" min="1"
+placeholder="Contoh: 8000000">
+
+<label>Kategori TER</label>
+<select id="category">
+<option value="A">A - TK/0, TK/1, K/0</option>
+<option value="B">B - TK/2, TK/3, K/1, K/2</option>
+<option value="C">C - K/3</option>
+</select>
+
+<button onclick="calculate()">HITUNG PPH 21</button>
+</section>
+
+<section class="card result" id="result">
+<h3>Hasil Perhitungan</h3>
+<p class="small">Tarif TER</p>
+<div class="amount" id="rate">0%</div>
+<p class="small">PPh 21 Terutang</p>
+<div class="amount" id="tax">Rp0</div>
+<hr>
+<p class="small" id="formula"></p>
+<p class="small" id="info"></p>
+</section>
+
+<section class="card">
+<h3>Dasar Hukum</h3>
+<p class="small">
+PP Nomor 58 Tahun 2023 dan PMK Nomor 168 Tahun 2023.
+</p>
+<p class="small">
+Kalkulator ini ditujukan untuk pegawai tetap
+pada masa pajak selain masa pajak terakhir.
+</p>
+</section>
+
+<footer>
+TaxAI-ID merupakan proyek edukasi open-source.
+Hasil perhitungan perlu diverifikasi dengan
+ketentuan perpajakan yang berlaku.
+</footer>
+</main>
+
+<script>
+const TER={
+A:[
+[5400000,0],[5650000,.25],[5950000,.5],
+[6300000,.75],[6750000,1],[7500000,1.25],
+[8550000,1.5],[9650000,1.75],
+[10050000,2],[10350000,2.25],
+[10700000,2.5],[11050000,3],
+[11600000,3.5],[12500000,4],
+[13750000,5],[15100000,6],
+[16950000,7],[19750000,8],
+[24150000,9],[26450000,10],
+[28000000,11],[30050000,12],
+[32400000,13],[35400000,14],
+[39100000,15],[43850000,16],
+[47800000,17],[51400000,18],
+[56300000,19],[62200000,20],
+[68600000,21],[77500000,22],
+[89000000,23],[103000000,24],
+[125000000,25],[157000000,26],
+[206000000,27],[337000000,28],
+[454000000,29],[550000000,30],
+[695000000,31],[910000000,32],
+[1400000000,33],[Infinity,34]
+],
+B:[
+[6200000,0],[6500000,.25],[6850000,.5],
+[7300000,.75],[9200000,1],[10750000,1.5],
+[11250000,2],[11600000,2.5],
+[12600000,3],[13600000,4],
+[14950000,5],[16400000,6],
+[18450000,7],[21850000,8],
+[26000000,9],[27700000,10],
+[29350000,11],[31450000,12],
+[33950000,13],[37100000,14],
+[41100000,15],[45800000,16],
+[49500000,17],[53800000,18],
+[58500000,19],[64000000,20],
+[71000000,21],[80000000,22],
+[93000000,23],[109000000,24],
+[129000000,25],[163000000,26],
+[211000000,27],[374000000,28],
+[459000000,29],[555000000,30],
+[704000000,31],[957000000,32],
+[1405000000,33],[Infinity,34]
+],
+C:[
+[6600000,0],[6950000,.25],[7350000,.5],
+[7800000,.75],[8850000,1],[9800000,1.25],
+[10950000,1.5],[11200000,1.75],
+[12050000,2],[12950000,3],
+[14150000,4],[15550000,5],
+[17050000,6],[19500000,7],
+[22700000,8],[26600000,9],
+[28100000,10],[30100000,11],
+[32600000,12],[35400000,13],
+[38900000,14],[43000000,15],
+[47400000,16],[51200000,17],
+[55800000,18],[60400000,19],
+[66700000,20],[74500000,21],
+[83200000,22],[95600000,23],
+[110000000,24],[134000000,25],
+[169000000,26],[221000000,27],
+[390000000,28],[463000000,29],
+[561000000,30],[709000000,31],
+[965000000,32],[1419000000,33],
+[Infinity,34]
+]
+};
+
+function rupiah(n){
+return new Intl.NumberFormat('id-ID',{
+style:'currency',currency:'IDR',
+maximumFractionDigits:0
+}).format(n);
+}
+
+function calculate(){
+const gross=Number(document.getElementById('gross').value);
+const cat=document.getElementById('category').value;
+
+if(!Number.isFinite(gross)||gross<=0){
+alert('Masukkan penghasilan bruto yang valid.');
+return;
+}
+
+const bracket=TER[cat].find(row=>gross<=row[0]);
+const rate=bracket[1];
+const tax=Math.round(gross*rate/100);
+
+document.getElementById('rate').textContent=rate+'%';
+document.getElementById('tax').textContent=rupiah(tax);
+document.getElementById('formula').textContent=
+rupiah(gross)+' x '+rate+'% = '+rupiah(tax);
+document.getElementById('info').textContent=
+'Kategori TER '+cat+'. Tarif diterapkan pada penghasilan bruto bulanan.';
+
+document.getElementById('result').style.display='block';
+}
+</script>
+</body>
+</html>
