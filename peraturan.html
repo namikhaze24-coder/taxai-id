@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaxAI-ID - Referensi Peraturan Pajak</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:24px 16px;
+ font-family:Arial,sans-serif;
+ background:#101827;color:#f1f5f9;
+ line-height:1.6
+}
+main{max-width:650px;margin:auto}
+h1{color:#60a5fa}
+.subtitle{color:#cbd5e1}
+.card{
+ background:#1e293b;padding:20px;
+ border-radius:16px;margin:18px 0
+}
+input,select{
+ width:100%;padding:14px;
+ border-radius:9px;border:1px solid #475569;
+ background:#0f172a;color:white;
+ font-size:15px;margin:8px 0 14px
+}
+.item{
+ background:#0f172a;padding:16px;
+ border:1px solid #334155;
+ border-radius:12px;margin:12px 0
+}
+.item h3{margin:0 0 8px;color:#60a5fa}
+.item p{font-size:14px;color:#cbd5e1}
+.tag{
+ display:inline-block;
+ padding:4px 9px;border-radius:6px;
+ background:#164e63;color:#67e8f9;
+ font-size:12px
+}
+a{color:#60a5fa;text-decoration:none}
+a:hover{text-decoration:underline}
+.back{display:inline-block;margin-bottom:12px}
+footer{color:#94a3b8;font-size:12px;margin-top:30px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+
+<a class="back" href="index.html">← Kembali ke Dashboard</a>
+
+<h1>TaxAI-ID 🇮🇩</h1>
+<p class="subtitle">Database Referensi Peraturan Perpajakan Indonesia</p>
+
+<section class="card">
+<h2>🔎 Pencarian Peraturan</h2>
+
+<input id="search" type="text"
+placeholder="Cari nomor, tahun, atau kata kunci..."
+oninput="filterData()">
+
+<select id="category" onchange="filterData()">
+<option value="all">Semua Jenis Pajak</option>
+<option value="PPh">Pajak Penghasilan (PPh)</option>
+<option value="PPN">Pajak Pertambahan Nilai (PPN)</option>
+<option value="KUP">Ketentuan Umum Perpajakan</option>
+</select>
+
+<p id="count" class="subtitle"></p>
+</section>
+
+<section class="card">
+<h2>📚 Daftar Peraturan</h2>
+<div id="list"></div>
+</section>
+
+<section class="card">
+<h2>⚠️ Catatan Penting</h2>
+<p>
+Database ini merupakan sarana edukasi dan referensi.
+Status peraturan harus diperiksa kembali melalui
+JDIH Kementerian Keuangan atau Direktorat Jenderal Pajak.
+Peraturan yang telah diubah harus dibaca bersama
+peraturan perubahannya.
+</p>
+</section>
+
+<footer>
+TaxAI-ID © 2026 | Indonesian Tax Learning Toolkit
+</footer>
+
+</main>
+
+<script>
+const regulations = [
+{
+ number:"PP Nomor 20 Tahun 2026",
+ category:"PPh",
+ title:"Perubahan atas PP Nomor 55 Tahun 2022",
+ description:"Perubahan pengaturan di bidang Pajak Penghasilan, termasuk ketentuan PPh Final atas peredaran bruto tertentu.",
+ url:"https://jdih.kemenkeu.go.id/dok/pp-20-tahun-2026/summary"
+},
+{
+ number:"PP Nomor 55 Tahun 2022",
+ category:"PPh",
+ title:"Penyesuaian Pengaturan di Bidang Pajak Penghasilan",
+ description:"Mengatur berbagai ketentuan PPh, termasuk pengenaan PPh Final atas wajib pajak dengan peredaran bruto tertentu. Telah diubah dengan PP 20 Tahun 2026.",
+ url:"https://pajak.go.id/id/peraturan/MdMzuqBYlx"
+},
+{
+ number:"PP Nomor 58 Tahun 2023",
+ category:"PPh",
+ title:"Tarif Pemotongan PPh Pasal 21",
+ description:"Mengatur tarif pemotongan PPh Pasal 21 menggunakan Tarif Efektif (TER) bulanan dan harian.",
+ url:"https://www.pajak.go.id/media/laporan-tahunan-djp-2023-id-0713275b"
+},
+{
+ number:"PMK Nomor 168 Tahun 2023",
+ category:"PPh",
+ title:"Petunjuk Pelaksanaan Pemotongan PPh Orang Pribadi",
+ description:"Mengatur pelaksanaan pemotongan PPh Pasal 21 dan Pasal 26 atas penghasilan sehubungan dengan pekerjaan, jasa, atau kegiatan.",
+ url:"https://jdih.kemenkeu.go.id/dok/pmk-168-tahun-2023"
+},
+{
+ number:"PMK Nomor 131 Tahun 2024",
+ category:"PPN",
+ title:"Perlakuan PPN atas Impor dan Penyerahan BKP/JKP",
+ description:"Mengatur perlakuan PPN atas impor, penyerahan barang kena pajak, jasa kena pajak, dan pemanfaatan dari luar daerah pabean.",
+ url:"https://jdih.kemenkeu.go.id/dok/pmk-131-tahun-2024"
+}
+];
+
+function render(data){
+ const list=document.getElementById("list");
+ list.innerHTML="";
+
+ data.forEach(item=>{
+  const div=document.createElement("div");
+  div.className="item";
+
+  const title=document.createElement("h3");
+  title.textContent=item.number;
+
+  const tag=document.createElement("span");
+  tag.className="tag";
+  tag.textContent=item.category;
+
+  const heading=document.createElement("p");
+  heading.textContent=item.title;
+
+  const desc=document.createElement("p");
+  desc.textContent=item.description;
+
+  const link=document.createElement("a");
+  link.href=item.url;
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent="Buka Peraturan Resmi ↗";
+
+  div.append(title,tag,heading,desc,link);
+  list.appendChild(div);
+ });
+
+ document.getElementById("count").textContent=
+ "Menampilkan "+data.length+" peraturan";
+}
+
+function filterData(){
+ const keyword=document.getElementById("search").value.toLowerCase();
+ const category=document.getElementById("category").value;
+
+ const result=regulations.filter(item=>{
+  const text=(item.number+" "+item.title+" "+item.description).toLowerCase();
+  const matchText=text.includes(keyword);
+  const matchCategory=category==="all"||item.category===category;
+  return matchText&&matchCategory;
+ });
+
+ render(result);
+}
+
+render(regulations);
+</script>
+</body>
+</html>
