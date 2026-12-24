@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaxAI-ID - Studi Kasus Pajak</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:24px 16px;
+ font-family:Arial,sans-serif;
+ background:#101827;color:#f1f5f9;
+ line-height:1.6
+}
+main{max-width:650px;margin:auto}
+h1{color:#60a5fa}
+.subtitle{color:#cbd5e1}
+.card{
+ background:#1e293b;padding:20px;
+ border-radius:16px;margin:18px 0
+}
+.case{
+ background:#0f172a;padding:17px;
+ border:1px solid #334155;
+ border-radius:12px;margin:14px 0
+}
+.case h3{color:#60a5fa;margin-top:0}
+.tag{
+ display:inline-block;
+ background:#164e63;color:#67e8f9;
+ padding:4px 9px;border-radius:6px;
+ font-size:12px
+}
+button{
+ width:100%;padding:12px;
+ background:#2563eb;color:white;
+ border:0;border-radius:9px;
+ font-weight:bold;margin-top:12px
+}
+.answer{
+ display:none;
+ background:#172554;
+ padding:14px;border-radius:9px;
+ margin-top:12px
+}
+.back{color:#60a5fa;text-decoration:none}
+small{color:#94a3b8}
+</style>
+</head>
+<body>
+<main>
+
+<a class="back" href="index.html">← Kembali ke Dashboard</a>
+
+<h1>TaxAI-ID 🇮🇩</h1>
+<p class="subtitle">Pusat Studi Kasus Perpajakan Indonesia</p>
+
+<section class="card">
+<h2>📚 Latihan Perpajakan</h2>
+<p>
+Pelajari permasalahan perpajakan melalui simulasi
+kasus, pertanyaan, dan pembahasan.
+</p>
+</section>
+
+<section class="card">
+<h2>1. Kasus PPh Pasal 21</h2>
+<div class="case">
+<span class="tag">PPh 21</span>
+<h3>Perhitungan Pajak Pegawai Tetap</h3>
+<p>
+Seorang pegawai tetap menerima gaji Rp10.000.000
+per bulan. Pegawai memiliki status PTKP TK/0.
+Perusahaan melakukan pemotongan PPh Pasal 21
+setiap bulan menggunakan metode TER.
+</p>
+<p><b>Pertanyaan:</b></p>
+<ol>
+<li>Bagaimana menentukan kategori TER?</li>
+<li>Bagaimana menghitung pemotongan bulanan?</li>
+<li>Bagaimana melakukan penghitungan kembali pada masa pajak terakhir?</li>
+</ol>
+<button onclick="toggle('a1')">Lihat Pembahasan</button>
+<div class="answer" id="a1">
+<b>Pembahasan:</b>
+<p>
+Status TK/0 termasuk kategori TER A.
+Tarif efektif ditentukan berdasarkan penghasilan
+bruto bulanan dan tabel TER yang berlaku.
+</p>
+<p>
+Pada masa pajak terakhir, PPh dihitung kembali
+berdasarkan penghasilan neto setahun, PTKP,
+dan tarif progresif Pasal 17 UU PPh.
+Kemudian dikurangi PPh yang telah dipotong
+sebelumnya.
+</p>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>2. Kasus PPh Final UMKM</h2>
+<div class="case">
+<span class="tag">PPh Final</span>
+<h3>Penghitungan Omzet UMKM</h3>
+<p>
+Seorang wajib pajak orang pribadi memiliki usaha
+dengan omzet Rp80.000.000 per bulan.
+Akumulasi omzet sebelum bulan berjalan
+adalah Rp420.000.000.
+</p>
+<p><b>Pertanyaan:</b></p>
+<ol>
+<li>Berapa akumulasi omzet setelah bulan berjalan?</li>
+<li>Apakah seluruh omzet bulan tersebut langsung dikenai PPh Final?</li>
+<li>Bagaimana memperhitungkan batas omzet Rp500 juta?</li>
+</ol>
+<button onclick="toggle('a2')">Lihat Pembahasan</button>
+<div class="answer" id="a2">
+<b>Pembahasan:</b>
+<p>
+Akumulasi omzet menjadi Rp500.000.000.
+Untuk wajib pajak orang pribadi yang memenuhi
+persyaratan fasilitas PPh Final UMKM, bagian
+peredaran bruto sampai dengan Rp500 juta
+dalam satu tahun pajak tidak dikenai PPh.
+</p>
+<p>
+Penghitungan harus memperhatikan akumulasi
+omzet seluruh usaha yang relevan dan ketentuan
+fasilitas yang berlaku.
+</p>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>3. Kasus PPN</h2>
+<div class="case">
+<span class="tag">PPN</span>
+<h3>PPN Keluaran dan Masukan</h3>
+<p>
+PT ABC melakukan penjualan barang kena pajak
+dan menerima faktur pajak masukan dari pemasok.
+Namun, terdapat faktur masukan yang belum
+dikreditkan.
+</p>
+<p><b>Pertanyaan:</b></p>
+<ol>
+<li>Apa perbedaan PPN keluaran dan masukan?</li>
+<li>Apa syarat pengkreditan Pajak Masukan?</li>
+<li>Bagaimana menentukan PPN yang harus disetor?</li>
+</ol>
+<button onclick="toggle('a3')">Lihat Pembahasan</button>
+<div class="answer" id="a3">
+<b>Pembahasan:</b>
+<p>
+PPN keluaran berasal dari penyerahan kena pajak
+oleh PKP, sedangkan PPN masukan berasal dari
+perolehan yang memenuhi ketentuan pengkreditan.
+</p>
+<p>
+Secara umum, PPN kurang bayar dihitung dari
+Pajak Keluaran dikurangi Pajak Masukan yang
+dapat dikreditkan, dengan memperhatikan
+ketentuan dan penyesuaian yang berlaku.
+</p>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>⚠️ Catatan Pembelajaran</h2>
+<p>
+Kasus ini merupakan simulasi pendidikan.
+Pembahasan bukan pengganti pemeriksaan
+peraturan dan dokumen transaksi sebenarnya.
+</p>
+<p>
+Pengguna harus memeriksa ketentuan terbaru
+sebelum menerapkan hasil pembelajaran.
+</p>
+</section>
+
+<footer>
+<small>TaxAI-ID © 2026 | Indonesian Tax Learning Toolkit</small>
+</footer>
+
+</main>
+
+<script>
+function toggle(id){
+ const el=document.getElementById(id);
+ el.style.display=
+ el.style.display==="block"?"none":"block";
+}
+</script>
+</body>
+</html>
