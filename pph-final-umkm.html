@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaxAI-ID - PPh Final UMKM</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:24px 16px;
+font-family:Arial,sans-serif;
+background:#101827;color:#f1f5f9;
+}
+main{max-width:540px;margin:auto}
+h1{color:#60a5fa}
+.card{
+background:#1e293b;padding:20px;
+border-radius:16px;margin:18px 0;
+}
+label{display:block;margin:16px 0 8px}
+input,select,button{
+width:100%;padding:14px;
+border-radius:9px;font-size:16px;
+}
+input,select{
+background:#0f172a;color:white;
+border:1px solid #475569;
+}
+button{
+background:#2563eb;color:white;
+border:0;font-weight:bold;margin-top:20px;
+}
+.amount{
+font-size:25px;color:#4ade80;font-weight:bold;
+}
+.small{color:#cbd5e1;font-size:13px;line-height:1.6}
+.result{display:none}
+.note{
+background:#422006;padding:12px;
+border-radius:9px;color:#fef3c7;
+font-size:13px;line-height:1.6;
+}
+footer{font-size:12px;color:#94a3b8}
+</style>
+</head>
+<body>
+<main>
+
+<h1>TaxAI-ID 🇮🇩</h1>
+<p>Kalkulator PPh Final UMKM 0,5%</p>
+
+<section class="card">
+<h3>Data Wajib Pajak</h3>
+
+<label>Jenis Wajib Pajak</label>
+<select id="jenis">
+<option value="op">Orang Pribadi</option>
+<option value="pt">Perseroan Perorangan</option>
+<option value="kop">Koperasi</option>
+</select>
+
+<label>Omzet Bulan Ini (Rp)</label>
+<input id="omzet" type="number" min="0"
+placeholder="Contoh: 50000000">
+
+<label>Akumulasi Omzet Sebelum Bulan Ini (Rp)</label>
+<input id="sebelumnya" type="number" min="0"
+value="0">
+
+<button onclick="hitung()">HITUNG PPH FINAL</button>
+</section>
+
+<section class="card result" id="hasil">
+<h3>Hasil Perhitungan</h3>
+
+<p class="small">Akumulasi Omzet Tahun Berjalan</p>
+<div class="amount" id="total">Rp0</div>
+
+<p class="small">Omzet Tidak Dikenai Pajak</p>
+<div class="amount" id="bebas">Rp0</div>
+
+<p class="small">Dasar Pengenaan Pajak</p>
+<div class="amount" id="dpp">Rp0</div>
+
+<hr>
+
+<p class="small">Tarif PPh Final</p>
+<div class="amount">0,5%</div>
+
+<p class="small">PPh Final Bulan Ini</p>
+<div class="amount" id="pajak">Rp0</div>
+
+<p class="small" id="keterangan"></p>
+</section>
+
+<section class="card">
+<h3>Dasar Hukum</h3>
+<p class="small">
+PP Nomor 55 Tahun 2022 sebagaimana diubah
+dengan PP Nomor 20 Tahun 2026.
+</p>
+<p class="small">
+Tarif PPh Final sebesar 0,5% berlaku bagi
+Wajib Pajak yang memenuhi kriteria.
+</p>
+<p class="small">
+Khusus Wajib Pajak Orang Pribadi,
+bagian omzet usaha sampai dengan
+Rp500.000.000 dalam satu tahun pajak
+tidak dikenai PPh.
+</p>
+</section>
+
+<section class="card">
+<h3>Catatan Penting</h3>
+<p class="small">
+Kalkulator ini merupakan alat bantu edukasi.
+Pengguna harus memastikan kelayakan
+penggunaan tarif PPh Final berdasarkan
+ketentuan perpajakan yang berlaku.
+</p>
+<p class="small">
+Akumulasi omzet harus mencakup seluruh
+usaha yang relevan, bukan hanya satu toko.
+</p>
+</section>
+
+<footer>
+TaxAI-ID | Open Source Indonesian Tax Toolkit
+<br>
+Educational purpose only. Verify applicable tax regulations.
+</footer>
+
+</main>
+
+<script>
+function rupiah(n){
+return new Intl.NumberFormat('id-ID',{
+style:'currency',
+currency:'IDR',
+maximumFractionDigits:0
+}).format(n);
+}
+
+function hitung(){
+const jenis=document.getElementById('jenis').value;
+const omzet=Number(document.getElementById('omzet').value);
+const sebelumnya=Number(document.getElementById('sebelumnya').value);
+
+if(!Number.isFinite(omzet)||!Number.isFinite(sebelumnya)
+||omzet<0||sebelumnya<0||document.getElementById('omzet').value===''){
+alert('Periksa kembali data omzet.');
+return;
+}
+
+const total=sebelumnya+omzet;
+const batas=4800000000;
+
+if(total>batas){
+alert('Akumulasi omzet melebihi Rp4,8 miliar. Perhitungan tidak dapat dilanjutkan dengan kalkulator sederhana ini. Periksa ketentuan perpajakan yang berlaku.');
+return;
+}
+
+let bebas=0;
+let dpp=omzet;
+
+if(jenis==='op'){
+const sebelumKena=Math.max(0,sebelumnya-500000000);
+const sesudahKena=Math.max(0,total-500000000);
+
+dpp=sesudahKena-sebelumKena;
+bebas=omzet-dpp;
+}
+
+const pajak=dpp*0.005;
+
+document.getElementById('total').textContent=rupiah(total);
+document.getElementById('bebas').textContent=rupiah(bebas);
+document.getElementById('dpp').textContent=rupiah(dpp);
+document.getElementById('pajak').textContent=rupiah(pajak);
+
+let keterangan='PPh Final bulan ini dihitung berdasarkan omzet yang menjadi dasar pengenaan pajak.';
+
+if(jenis==='op'){
+keterangan='Pengecualian Rp500 juta diterapkan secara kumulatif dalam satu tahun pajak bagi WP Orang Pribadi yang memenuhi syarat.';
+}else{
+keterangan='Seluruh omzet bulan ini menjadi dasar pengenaan PPh Final, dengan asumsi WP memenuhi seluruh persyaratan fasilitas.';
+}
+
+document.getElementById('keterangan').textContent=keterangan;
+document.getElementById('hasil').style.display='block';
+}
+</script>
+
+</body>
+</html>
