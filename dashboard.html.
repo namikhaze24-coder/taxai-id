@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaxAI-ID Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;padding:24px 16px;
+font-family:Arial,sans-serif;
+background:#101827;color:#f1f5f9;
+}
+main{max-width:550px;margin:auto}
+h1{color:#60a5fa}
+.subtitle{color:#cbd5e1}
+.card{
+background:#1e293b;
+padding:20px;
+border-radius:16px;
+margin:16px 0;
+}
+a{
+display:block;
+background:#0f172a;
+color:white;
+text-decoration:none;
+padding:17px;
+border-radius:10px;
+margin-top:12px;
+border:1px solid #334155;
+}
+a:hover{border-color:#60a5fa}
+.tag{color:#4ade80;font-size:12px}
+footer{color:#94a3b8;font-size:12px;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+
+<h1>TaxAI-ID 🇮🇩</h1>
+<p class="subtitle">
+Indonesian Tax Calculation & Learning Toolkit
+</p>
+
+<section class="card">
+<h3>🧮 Kalkulator Perpajakan</h3>
+
+<a href="index.html">
+<strong>PPh 21 - Metode TER</strong>
+<br><span class="tag">Kalkulator tersedia</span>
+</a>
+
+<a href="pph21-tahunan.html">
+<strong>PPh 21 Tahunan</strong>
+<br><span class="tag">Kalkulator tersedia</span>
+</a>
+
+<a href="pph-final-umkm.html">
+<strong>PPh Final UMKM 0,5%</strong>
+<br><span class="tag">Kalkulator tersedia</span>
+</a>
+
+<a href="#">
+<strong>PPN</strong>
+<br><span class="tag">Dalam pengembangan</span>
+</a>
+</section>
+
+<section class="card">
+<h3>📚 Pusat Pembelajaran</h3>
+<a href="#">Referensi Peraturan Pajak</a>
+<a href="#">Materi Perpajakan</a>
+<a href="#">Studi Kasus Perpajakan</a>
+</section>
+
+<section class="card">
+<h3>🤖 TaxAI Assistant</h3>
+<p class="subtitle">
+Asisten pembelajaran dan informasi perpajakan
+Indonesia.
+</p>
+<a href="#">Segera hadir</a>
+</section>
+
+<footer>
+TaxAI-ID © 2026
+<br>Open-source Indonesian Tax Toolkit
+</footer>
+
+</main>
+</body>
+</html>
