@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progress Belajar - TaxAI-ID</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#102a43;color:white;padding:25px 18px}
+header h1{margin:0 0 8px}
+header p{margin:0;color:#dbeafe}
+main{max-width:900px;margin:25px auto;padding:0 15px}
+.card{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #0000000d}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#f1f5f9;padding:16px;border-radius:10px}
+.stat strong{font-size:25px;display:block;margin-top:8px}
+.small{font-size:13px;color:#64748b}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #e2e8f0;font-size:14px}
+button{padding:11px 15px;border:0;border-radius:8px;background:#087e8b;color:white;cursor:pointer}
+.empty{padding:20px;text-align:center;color:#64748b;background:#f8fafc;border-radius:9px}
+.bar{height:9px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin:8px 0 15px}
+.fill{height:100%;background:#087e8b}
+@media(max-width:550px){.grid{grid-template-columns:1fr}table{font-size:12px}th,td{padding:9px 4px}}
+</style>
+</head>
+<body>
+<header>
+<h1>TaxAI-ID</h1>
+<p>Dashboard Progress Belajar Perpajakan</p>
+</header>
+
+<main>
+<section class="card">
+<h2>Progress Belajar</h2>
+<p class="small">Pantau hasil latihan dan perkembangan kemampuanmu.</p>
+<div class="grid">
+<div class="stat">
+<span class="small">Total Latihan</span>
+<strong id="total">0</strong>
+</div>
+<div class="stat">
+<span class="small">Rata-rata Nilai</span>
+<strong id="average">0%</strong>
+</div>
+<div class="stat">
+<span class="small">Nilai Tertinggi</span>
+<strong id="highest">0%</strong>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>Perkembangan Kategori</h2>
+<div id="categories">
+<div class="empty">Belum ada data latihan tersimpan.</div>
+</div>
+</section>
+
+<section class="card">
+<h2>Riwayat Latihan</h2>
+<div id="history">
+<div class="empty">Riwayat latihan akan muncul setelah fitur penyimpanan diaktifkan.</div>
+</div>
+</section>
+
+<section class="card">
+<h2>Pengelolaan Data</h2>
+<p class="small">Data perkembangan disimpan pada browser yang digunakan.</p>
+<button onclick="loadProgress()">Muat Ulang Data</button>
+<button onclick="clearProgress()" style="background:#b91c1c">Hapus Riwayat</button>
+</section>
+</main>
+
+<script>
+function loadProgress(){
+let data=[];
+try{
+data=JSON.parse(localStorage.getItem("taxaiProgress")||"[]");
+if(!Array.isArray(data))data=[];
+}catch(e){data=[];}
+
+const total=data.length;
+const average=total?Math.round(data.reduce((s,x)=>s+Number(x.score||0),0)/total):0;
+const highest=total?Math.max(...data.map(x=>Number(x.score||0))):0;
+
+document.getElementById("total").textContent=total;
+document.getElementById("average").textContent=average+"%";
+document.getElementById("highest").textContent=highest+"%";
+
+let groups={};
+data.forEach(x=>{
+let c=x.category||"Latihan Umum";
+if(!groups[c])groups[c]={total:0,sum:0};
+groups[c].total++;
+groups[c].sum+=Number(x.score||0);
+});
+
+let categoryHTML="";
+Object.keys(groups).forEach(c=>{
+let avg=Math.round(groups[c].sum/groups[c].total);
+categoryHTML+=`
+<p><strong>${escapeHTML(c)}</strong> <span class="small">${avg}% (${groups[c].total} latihan)</span></p>
+<div class="bar"><div class="fill" style="width:${avg}%"></div></div>`;
+});
+document.getElementById("categories").innerHTML=categoryHTML||'<div class="empty">Belum ada data latihan tersimpan.</div>';
+
+let historyHTML="";
+[...data].reverse().forEach(x=>{
+historyHTML+=`
+<tr>
+<td>${escapeHTML(x.date||"-")}</td>
+<td>${escapeHTML(x.category||"Latihan Umum")}</td>
+<td>${Number(x.correct||0)} / ${Number(x.total||0)}</td>
+<td><strong>${Number(x.score||0)}%</strong></td>
+</tr>`;
+});
+document.getElementById("history").innerHTML=historyHTML?
+`<div style="overflow-x:auto"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Benar</th><th>Nilai</th></tr></thead><tbody>${historyHTML}</tbody></table></div>`:
+'<div class="empty">Belum ada riwayat latihan.</div>';
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function clearProgress(){
+if(confirm("Yakin ingin menghapus seluruh riwayat latihan?")){
+localStorage.removeItem("taxaiProgress");
+loadProgress();
+}
+}
+
+loadProgress();
+</script>
+</body>
+</html>
