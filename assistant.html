@@ -1,81 +1,169 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TaxAI Assistant</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
-header{background:#102a43;color:white;padding:22px}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1f5f9;
+  color:#172033;
+}
+header{
+  background:#102a43;
+  color:white;
+  padding:22px;
+}
 header h1{margin:0 0 6px}
 header p{margin:0;color:#dbeafe}
-main{max-width:850px;margin:25px auto;padding:0 14px}
-.card{background:white;border-radius:14px;padding:20px;box-shadow:0 3px 12px #0000000d}
-.status{font-size:13px;color:#b45309;background:#fff7ed;padding:10px;border-radius:8px;margin-bottom:15px}
-#chat{height:420px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin-bottom:14px}
-.message{padding:12px 14px;border-radius:12px;margin:10px 0;line-height:1.5;max-width:90%;white-space:pre-wrap}
+main{
+  max-width:850px;
+  margin:25px auto;
+  padding:0 14px;
+}
+.card{
+  background:white;
+  border-radius:14px;
+  padding:20px;
+  box-shadow:0 3px 12px #0000000d;
+}
+.status{
+  font-size:13px;
+  color:#166534;
+  background:#dcfce7;
+  padding:11px;
+  border-radius:8px;
+  margin-bottom:15px;
+}
+#chat{
+  height:420px;
+  overflow-y:auto;
+  border:1px solid #e2e8f0;
+  border-radius:10px;
+  padding:14px;
+  margin-bottom:14px;
+}
+.message{
+  padding:12px 14px;
+  border-radius:12px;
+  margin:10px 0;
+  line-height:1.6;
+  max-width:90%;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
 .bot{background:#e2e8f0;margin-right:auto}
 .user{background:#cffafe;margin-left:auto}
-textarea{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:15px Arial;resize:vertical}
-button{background:#087e8b;color:white;border:0;border-radius:8px;padding:12px 17px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-.controls{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
-select{padding:10px;border:1px solid #cbd5e1;border-radius:8px;flex:1;min-width:150px}
+textarea{
+  width:100%;
+  padding:13px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  font:15px Arial;
+  resize:vertical;
+}
+button{
+  background:#087e8b;
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:12px 17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.controls{
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+  flex-wrap:wrap;
+}
+select{
+  padding:10px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  flex:1;
+  min-width:150px;
+}
 .small{font-size:13px;color:#64748b}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>TaxAI Assistant</h1>
-<p>Asisten pembelajaran dan informasi perpajakan Indonesia</p>
+  <h1>TaxAI Assistant</h1>
+  <p>Asisten pembelajaran dan informasi perpajakan Indonesia</p>
 </header>
 
 <main>
 <section class="card">
-<div class="status">
-Versi awal — mode demonstrasi. Belum terhubung ke AI dan bukan sumber keputusan pajak.
+
+<div class="status" id="status">
+TaxAI Assistant siap menghubungkan pertanyaan ke mesin AI.
 </div>
 
 <div id="chat" aria-live="polite">
-<div class="message bot">
+  <div class="message bot">
 Halo! Saya TaxAI Assistant.
 
 Saya siap membantu pembelajaran perpajakan Indonesia.
 
 Silakan tuliskan pertanyaan atau pilih topik di bawah.
-</div>
+  </div>
 </div>
 
 <label for="topic"><b>Topik pertanyaan</b></label>
+
 <div class="controls">
 <select id="topic">
-<option value="Umum">Umum</option>
-<option value="PPh 21">PPh Pasal 21</option>
-<option value="PPh Badan">PPh Badan</option>
-<option value="PPN">PPN</option>
-<option value="PPh Final UMKM">PPh Final UMKM</option>
-<option value="KUP">KUP</option>
+  <option value="Umum">Umum</option>
+  <option value="PPh 21">PPh Pasal 21</option>
+  <option value="PPh Badan">PPh Badan</option>
+  <option value="PPN">PPN</option>
+  <option value="PPh Final UMKM">PPh Final UMKM</option>
+  <option value="KUP">KUP</option>
 </select>
 </div>
 
 <br>
+
 <label for="question"><b>Pertanyaan kamu</b></label>
-<textarea id="question" rows="3" placeholder="Contoh: Bagaimana cara menghitung PPh 21 pegawai tetap?"></textarea>
+
+<textarea
+  id="question"
+  rows="3"
+  placeholder="Contoh: Bagaimana cara menghitung PPh 21 pegawai tetap?"
+></textarea>
 
 <div class="controls">
-<button id="send" onclick="sendMessage()">Kirim Pertanyaan</button>
-<button onclick="clearChat()" style="background:#64748b">Hapus Percakapan</button>
+  <button id="send" onclick="sendMessage()">Kirim Pertanyaan</button>
+  <button onclick="clearChat()" style="background:#64748b">
+    Hapus Percakapan
+  </button>
 </div>
 
-<p class="small">Jangan masukkan NPWP, NIK, data gaji pribadi, atau informasi rahasia klien.</p>
+<p class="small">
+Jangan masukkan NPWP, NIK, data gaji pribadi, atau informasi rahasia klien.
+</p>
+
 </section>
 </main>
 
 <script>
+const API_URL =
+  "https://taxai-id-api.namikhaze24.workers.dev/api/chat";
+
 const chat = document.getElementById("chat");
 const question = document.getElementById("question");
+const sendButton = document.getElementById("send");
+const statusBox = document.getElementById("status");
+
+let history = [];
 
 function addMessage(text, type){
   const item = document.createElement("div");
@@ -85,28 +173,97 @@ function addMessage(text, type){
   chat.scrollTop = chat.scrollHeight;
 }
 
-function sendMessage(){
+async function sendMessage(){
   const text = question.value.trim();
+
   if(!text){
     alert("Tuliskan pertanyaan terlebih dahulu.");
     return;
   }
 
   const topic = document.getElementById("topic").value;
+
   addMessage(text, "user");
   question.value = "";
 
-  addMessage(
-    "Terima kasih atas pertanyaan mengenai " + topic + ".\n\n" +
-    "Saat ini TaxAI Assistant masih dalam tahap pengembangan dan belum terhubung ke mesin AI.\n\n" +
-    "Pertanyaanmu belum dianalisis. Silakan gunakan menu Materi, Referensi Peraturan, atau Bank Soal untuk belajar sementara.",
-    "bot"
-  );
+  sendButton.disabled = true;
+  sendButton.textContent = "Memproses...";
+
+  statusBox.textContent = "Menghubungkan ke mesin AI...";
+  statusBox.style.background = "#e0f2fe";
+  statusBox.style.color = "#075985";
+
+  try{
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: text,
+        topic: topic,
+        history: history
+      })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || "Permintaan gagal diproses.");
+    }
+
+    if(!data.answer){
+      throw new Error("AI belum memberikan jawaban.");
+    }
+
+    addMessage(data.answer, "bot");
+
+    history.push(
+      {role:"user", content:text},
+      {role:"assistant", content:data.answer}
+    );
+
+    history = history.slice(-8);
+
+    statusBox.textContent =
+      "Terhubung ke TaxAI API. Model: " + (data.model || "Workers AI");
+
+    statusBox.style.background = "#dcfce7";
+    statusBox.style.color = "#166534";
+
+  }catch(error){
+    console.error("TaxAI Assistant:", error);
+
+    addMessage(
+      "Maaf, pertanyaan belum berhasil diproses.\n\n" +
+      "Pesan: " + error.message +
+      "\n\nSilakan coba kembali. Jika masalah berlanjut, periksa konfigurasi API.",
+      "bot"
+    );
+
+    statusBox.textContent = "Koneksi AI mengalami kendala.";
+    statusBox.style.background = "#fee2e2";
+    statusBox.style.color = "#991b1b";
+
+  }finally{
+    sendButton.disabled = false;
+    sendButton.textContent = "Kirim Pertanyaan";
+    question.focus();
+  }
 }
 
 function clearChat(){
+  history = [];
   chat.innerHTML = "";
-  addMessage("Percakapan baru dimulai. Apa yang ingin kamu pelajari?", "bot");
+
+  addMessage(
+    "Percakapan baru dimulai. Apa yang ingin kamu pelajari?",
+    "bot"
+  );
+
+  statusBox.textContent = "Percakapan baru siap dimulai.";
+  statusBox.style.background = "#dcfce7";
+  statusBox.style.color = "#166534";
 }
 
 question.addEventListener("keydown", function(event){
@@ -116,5 +273,6 @@ question.addEventListener("keydown", function(event){
   }
 });
 </script>
+
 </body>
 </html>
