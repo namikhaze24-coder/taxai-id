@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Pajak - TaxAI-ID</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#102a43;color:white;padding:25px 18px}
+header h1{margin:0 0 8px}
+header p{margin:0;color:#dbeafe}
+main{max-width:760px;margin:25px auto;padding:0 15px}
+.card{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #0000000d}
+select,button{padding:12px;border-radius:8px;border:1px solid #cbd5e1;font-size:15px}
+select{width:100%;margin:10px 0 15px}
+button{background:#087e8b;color:white;border:0;cursor:pointer;font-weight:bold}
+button:disabled{background:#94a3b8}
+.option{display:block;width:100%;text-align:left;background:#f1f5f9;color:#172033;border:1px solid #dbe2ea;margin:10px 0}
+.option:hover{background:#dbeafe}
+.option.selected{border:2px solid #087e8b;background:#cffafe}
+#feedback{margin-top:15px;padding:14px;border-radius:8px;display:none;line-height:1.5}
+#progress{height:9px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin:12px 0}
+#bar{height:100%;width:0;background:#087e8b}
+.small{color:#64748b;font-size:14px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>TaxAI-ID</h1>
+<p>Kuis dan latihan perpajakan Indonesia</p>
+</header>
+
+<main>
+<section class="card" id="setup">
+<h2>Mulai Kuis</h2>
+<p>Pilih tingkat kesulitan untuk memulai latihan.</p>
+<select id="level">
+<option value="Dasar">Dasar</option>
+<option value="Menengah">Menengah</option>
+<option value="Lanjutan">Lanjutan</option>
+</select>
+<button onclick="startQuiz()">Mulai Kuis</button>
+</section>
+
+<section class="card hidden" id="quiz">
+<div class="small" id="levelText"></div>
+<div id="progress"><div id="bar"></div></div>
+<p class="small" id="number"></p>
+<h3 id="question"></h3>
+<div id="options"></div>
+<div id="feedback"></div>
+<br>
+<button id="next" onclick="nextQuestion()" disabled>Soal Berikutnya</button>
+</section>
+
+<section class="card hidden" id="result">
+<h2>Hasil Kuis</h2>
+<h1 id="score"></h1>
+<p id="summary"></p>
+<button onclick="location.reload()">Ulangi Kuis</button>
+</section>
+</main>
+
+<script>
+const bank = {
+Dasar: [
+{
+q:"Apa kepanjangan dari NPWP?",
+o:["Nomor Pokok Wajib Pajak","Nomor Penghasilan Wajib Pajak","Nilai Pokok Wajib Pajak","Nomor Pembayaran Wajib Pajak"],
+a:0,
+e:"NPWP adalah Nomor Pokok Wajib Pajak, yaitu identitas perpajakan bagi wajib pajak."
+},
+{
+q:"Pajak merupakan kontribusi kepada negara yang bersifat...",
+o:["Sukarela","Wajib berdasarkan undang-undang","Pinjaman","Hadiah"],
+a:1,
+e:"Pajak bersifat wajib dan diatur berdasarkan peraturan perundang-undangan."
+},
+{
+q:"Apa kepanjangan PPN?",
+o:["Pajak Penghasilan Negara","Pajak Pertambahan Nilai","Pajak Penjualan Nasional","Penerimaan Pajak Negara"],
+a:1,
+e:"PPN adalah Pajak Pertambahan Nilai atas konsumsi barang dan jasa kena pajak."
+},
+{
+q:"Siapa yang berkewajiban membayar pajak sesuai ketentuan?",
+o:["Hanya pegawai negeri","Hanya pengusaha","Wajib pajak yang memenuhi ketentuan","Semua orang tanpa pengecualian"],
+a:2,
+e:"Kewajiban perpajakan mengikuti ketentuan dan persyaratan dalam peraturan perpajakan."
+},
+{
+q:"Apa fungsi utama NPWP?",
+o:["Identitas wajib pajak","Kartu identitas penduduk","Bukti kepemilikan usaha","Nomor rekening bank"],
+a:0,
+e:"NPWP berfungsi sebagai identitas wajib pajak dalam administrasi perpajakan."
+}
+],
+Menengah: [
+{
+q:"Tarif PPh Final UMKM yang umum dikenal berdasarkan PP 55 Tahun 2022 adalah...",
+o:["0,1%","0,5%","5%","11%"],
+a:1,
+e:"Tarif PPh Final UMKM dalam skema ini adalah 0,5%, dengan syarat dan batasan tertentu."
+},
+{
+q:"Apa kepanjangan TER dalam penghitungan PPh Pasal 21?",
+o:["Tarif Efektif Rata-rata","Tarif Ekonomi Regional","Tarif Efektif Rekapitulasi","Tarif Ekonomi Rata-rata"],
+a:0,
+e:"TER merupakan Tarif Efektif Rata-rata untuk mempermudah penghitungan PPh Pasal 21 pada masa pajak tertentu."
+},
+{
+q:"PPh Pasal 21 pada umumnya berkaitan dengan penghasilan...",
+o:["Bunga deposito","Pekerjaan, jasa, atau kegiatan orang pribadi","Penjualan tanah","Impor barang"],
+a:1,
+e:"PPh Pasal 21 berkaitan dengan penghasilan sehubungan pekerjaan, jasa, atau kegiatan orang pribadi."
+},
+{
+q:"Apa yang dimaksud dengan PTKP?",
+o:["Penghasilan Tidak Kena Pajak","Pajak Tahunan Kena Penghasilan","Penghasilan Tambahan Kena Pajak","Penghasilan Tetap Karyawan Pajak"],
+a:0,
+e:"PTKP adalah Penghasilan Tidak Kena Pajak yang menjadi pengurang dalam penghitungan penghasilan kena pajak orang pribadi."
+},
+{
+q:"Apa tujuan utama rekonsiliasi fiskal?",
+o:["Mengubah laporan keuangan menjadi laporan bank","Menyesuaikan laba komersial dengan ketentuan perpajakan","Menghapus seluruh biaya perusahaan","Menghitung omzet saja"],
+a:1,
+e:"Rekonsiliasi fiskal menyesuaikan laba komersial berdasarkan ketentuan perpajakan untuk memperoleh penghasilan neto fiskal."
+}
+],
+Lanjutan: [
+{
+q:"Apa dasar hukum utama ketentuan umum dan tata cara perpajakan di Indonesia?",
+o:["UU KUP","UU Perbankan","UU Perseroan saja","UU Bea Meterai saja"],
+a:0,
+e:"Ketentuan umum dan tata cara perpajakan diatur dalam UU KUP beserta perubahan dan aturan pelaksanaannya."
+},
+{
+q:"Dalam rekonsiliasi fiskal, biaya yang tidak boleh dikurangkan dari penghasilan bruto disebut...",
+o:["Koreksi fiskal negatif","Koreksi fiskal positif","Penghasilan final","Kredit pajak"],
+a:1,
+e:"Biaya yang tidak dapat dikurangkan menyebabkan koreksi fiskal positif."
+},
+{
+q:"Apa tujuan pengkreditan Pajak Masukan dalam PPN?",
+o:["Mengurangi Pajak Keluaran sesuai ketentuan","Menghapus kewajiban PPN","Mengurangi omzet","Menghapus faktur pajak"],
+a:0,
+e:"Pajak Masukan dapat dikreditkan terhadap Pajak Keluaran sepanjang memenuhi persyaratan."
+},
+{
+q:"PKP dalam penghitungan PPh orang pribadi adalah singkatan dari...",
+o:["Penghasilan Kena Pajak","Pajak Keluaran Perusahaan","Penghasilan Komersial Perusahaan","Pembayaran Kena Pajak"],
+a:0,
+e:"PKP merupakan Penghasilan Kena Pajak yang menjadi dasar penerapan tarif PPh."
+},
+{
+q:"Apa yang dimaksud dengan kredit pajak?",
+o:["Pinjaman dari bank","Pajak yang dapat diperhitungkan sebagai pengurang pajak terutang sesuai ketentuan","Diskon pembelian","Penghapusan seluruh pajak"],
+a:1,
+e:"Kredit pajak adalah pajak yang telah dibayar atau dipotong/dipungut yang dapat diperhitungkan terhadap pajak terutang sesuai ketentuan."
+}
+]
+};
+
+let questions=[], index=0, score=0, answered=false;
+
+function startQuiz(){
+const level=document.getElementById("level").value;
+questions=bank[level];
+index=0;
+score=0;
+document.getElementById("setup").classList.add("hidden");
+document.getElementById("result").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+document.getElementById("levelText").textContent="Tingkat: "+level;
+showQuestion();
+}
+
+function showQuestion(){
+answered=false;
+const q=questions[index];
+document.getElementById("number").textContent="Soal "+(index+1)+" dari "+questions.length;
+document.getElementById("question").textContent=q.q;
+document.getElementById("bar").style.width=(index/questions.length*100)+"%";
+document.getElementById("feedback").style.display="none";
+document.getElementById("next").disabled=true;
+document.getElementById("next").textContent=index===questions.length-1?"Lihat Hasil":"Soal Berikutnya";
+const area=document.getElementById("options");
+area.innerHTML="";
+q.o.forEach((option,i)=>{
+const btn=document.createElement("button");
+btn.className="option";
+btn.textContent=String.fromCharCode(65+i)+". "+option;
+btn.onclick=()=>chooseAnswer(i,btn);
+area.appendChild(btn);
+});
+}
+
+function chooseAnswer(choice,button){
+if(answered)return;
+answered=true;
+const q=questions[index];
+const correct=choice===q.a;
+if(correct)score++;
+document.querySelectorAll(".option").forEach((el,i)=>{
+el.disabled=true;
+if(i===q.a)el.style.background="#bbf7d0";
+else if(i===choice)el.style.background="#fecaca";
+});
+const feedback=document.getElementById("feedback");
+feedback.style.display="block";
+feedback.style.background=correct?"#dcfce7":"#fee2e2";
+feedback.innerHTML="<strong>"+(correct?"Benar!":"Belum tepat.")+"</strong><br>"+q.e;
+document.getElementById("next").disabled=false;
+}
+
+function nextQuestion(){
+if(!answered)return;
+index++;
+if(index<questions.length){
+showQuestion();
+}else{
+showResult();
+}
+}
+
+function showResult(){
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+document.getElementById("bar").style.width="100%";
+const percent=Math.round(score/questions.length*100);
+document.getElementById("score").textContent=score+" / "+questions.length+" ("+percent+"%)";
+document.getElementById("summary").textContent=
+percent>=80?"Bagus! Pemahamanmu sudah cukup baik.":percent>=60?"Cukup baik. Terus tingkatkan pemahamanmu.":"Tetap semangat. Pelajari kembali materi dan coba lagi.";
+}
+</script>
+</body>
+</html>
