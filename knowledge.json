@@ -1,0 +1,57 @@
+
+{
+  "name": "TaxAI-ID Knowledge Base",
+  "version": "1.0",
+  "language": "id",
+  "description": "Basis referensi pembelajaran perpajakan Indonesia.",
+  "rules": [
+    "Gunakan referensi hukum yang relevan dengan pertanyaan.",
+    "Jangan mengarang nomor peraturan, tarif, pasal, atau tanggal berlaku.",
+    "Bedakan ketentuan hukum, asumsi, dan ilustrasi.",
+    "Jika status peraturan belum diverifikasi, nyatakan bahwa perlu pemeriksaan lebih lanjut.",
+    "Jangan menganggap seluruh peraturan lama otomatis masih berlaku tanpa perubahan.",
+    "Utamakan sumber resmi pemerintah."
+  ],
+  "references": [
+    {
+      "topic": "PPh Pasal 21",
+      "title": "PMK Nomor 168 Tahun 2023",
+      "url": "https://jdih.kemenkeu.go.id/",
+      "note": "Petunjuk pelaksanaan pemotongan pajak atas penghasilan sehubungan dengan pekerjaan, jasa, atau kegiatan orang pribadi."
+    },
+    {
+      "topic": "PPh Final UMKM",
+      "title": "PP Nomor 55 Tahun 2022",
+      "url": "https://jdih.kemenkeu.go.id/",
+      "note": "Ketentuan penyesuaian pengaturan di bidang pajak penghasilan. Periksa perubahan dan status berlakunya."
+    },
+    {
+      "topic": "PPh Final UMKM",
+      "title": "PP Nomor 20 Tahun 2026",
+      "url": "https://jdih.kemenkeu.go.id/",
+      "note": "Periksa naskah resmi dan ketentuan perubahan sebelum menggunakan sebagai dasar jawaban."
+    },
+    {
+      "topic": "PPN",
+      "title": "PMK Nomor 131 Tahun 2024",
+      "url": "https://jdih.kemenkeu.go.id/",
+      "note": "Ketentuan perlakuan tarif PPN dan dasar pengenaan pajak."
+    },
+    {
+      "topic": "KUP",
+      "title": "Undang-Undang Ketentuan Umum dan Tata Cara Perpajakan",
+      "url": "https://jdih.kemenkeu.go.id/",
+      "note": "Gunakan naskah konsolidasi dan perubahan terakhir."
+    }
+  ],
+  "official_sources": [
+    {
+      "name": "Direktorat Jenderal Pajak",
+      "url": "https://www.pajak.go.id/"
+    },
+    {
+      "name": "JDIH Kementerian Keuangan",
+      "url": "https://jdih.kemenkeu.go.id/"
+    }
+  ]
+}
