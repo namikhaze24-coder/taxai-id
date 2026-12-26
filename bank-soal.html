@@ -24,11 +24,13 @@ button:disabled{background:#94a3b8;cursor:not-allowed}
 .hidden{display:none}
 .tag{display:inline-block;background:#e0f2fe;color:#075985;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px}
 #progress{height:9px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin:12px 0}
-#bar{height:100%;width:0;background:#087e8b}
+#bar{height:100%;width:0;background:#087e8b;transition:width .2s}
 .notice{background:#fff7ed;padding:12px;border-radius:8px;font-size:13px;color:#9a3412;line-height:1.5}
+#saveStatus{font-size:14px;margin-top:12px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>TaxAI-ID</h1>
 <p>Bank Soal dan Latihan Perpajakan Indonesia</p>
@@ -39,7 +41,7 @@ button:disabled{background:#94a3b8;cursor:not-allowed}
 <h2>Bank Soal Perpajakan</h2>
 <p>Pilih bidang perpajakan dan tingkat kesulitan latihan.</p>
 
-<label>Kategori Soal</label>
+<label for="category">Kategori Soal</label>
 <select id="category">
 <option value="Semua">Semua Kategori</option>
 <option value="PPh 21">PPh Pasal 21</option>
@@ -48,7 +50,7 @@ button:disabled{background:#94a3b8;cursor:not-allowed}
 <option value="KUP">KUP</option>
 </select>
 
-<label>Tingkat Kesulitan</label>
+<label for="difficulty">Tingkat Kesulitan</label>
 <select id="difficulty">
 <option value="Semua">Semua Tingkat</option>
 <option value="Dasar">Dasar</option>
@@ -79,7 +81,9 @@ Bank soal versi awal. Pembahasan dan dasar hukum merupakan bahan belajar awal da
 <h1 id="score"></h1>
 <p id="summary"></p>
 <div id="breakdown"></div>
+<p id="saveStatus"></p>
 <button onclick="location.reload()">Kembali ke Bank Soal</button>
+<a href="progress.html" style="display:inline-block;margin:12px;color:#087e8b">Lihat Progress</a>
 </section>
 </main>
 
@@ -98,7 +102,7 @@ c:"PPh 21",d:"Menengah",
 q:"Apa tujuan penggunaan Tarif Efektif Rata-rata (TER) dalam penghitungan PPh Pasal 21?",
 o:["Menghapus kewajiban pajak pegawai","Menyederhanakan penghitungan pemotongan pajak masa tertentu","Menggantikan seluruh tarif progresif tahunan","Mengubah status PTKP pegawai"],
 a:1,
-e:"TER digunakan untuk menyederhanakan penghitungan pemotongan PPh Pasal 21 pada masa pajak selain masa pajak terakhir. Penghitungan masa pajak terakhir mengikuti mekanisme tersendiri.",
+e:"TER digunakan untuk menyederhanakan penghitungan pemotongan PPh Pasal 21 pada masa pajak selain masa pajak terakhir.",
 r:"PP 58 Tahun 2023 dan PMK 168 Tahun 2023."
 },
 {
@@ -183,36 +187,65 @@ r:"UU KUP."
 }
 ];
 
-let questions=[],index=0,score=0,answered=false,results=[];
+let questions=[];
+let index=0;
+let score=0;
+let answered=false;
+let results=[];
+let selectedCategory="Semua";
+let selectedDifficulty="Semua";
+let saved=false;
 
 function start(){
-const c=document.getElementById("category").value;
-const d=document.getElementById("difficulty").value;
-questions=bank.filter(x=>(c==="Semua"||x.c===c)&&(d==="Semua"||x.d===d));
-if(!questions.length){alert("Tidak ada soal pada pilihan tersebut.");return;}
-index=0;score=0;results=[];
+selectedCategory=document.getElementById("category").value;
+selectedDifficulty=document.getElementById("difficulty").value;
+
+questions=bank.filter(q=>
+(selectedCategory==="Semua"||q.c===selectedCategory)&&
+(selectedDifficulty==="Semua"||q.d===selectedDifficulty)
+);
+
+if(!questions.length){
+alert("Tidak ada soal pada pilihan tersebut.");
+return;
+}
+
+index=0;
+score=0;
+results=[];
+saved=false;
+
 document.getElementById("setup").classList.add("hidden");
 document.getElementById("result").classList.add("hidden");
 document.getElementById("quiz").classList.remove("hidden");
+
 show();
 }
 
 function show(){
 answered=false;
 const q=questions[index];
+
 document.getElementById("tags").innerHTML=
 '<span class="tag">'+q.c+'</span><span class="tag">'+q.d+'</span>';
+
 document.getElementById("number").textContent=
 "Soal "+(index+1)+" dari "+questions.length;
+
 document.getElementById("question").textContent=q.q;
-document.getElementById("bar").style.width=(index/questions.length*100)+"%";
+document.getElementById("bar").style.width=
+(index/questions.length*100)+"%";
+
 document.getElementById("feedback").style.display="none";
-document.getElementById("next").disabled=true;
-document.getElementById("next").textContent=
+
+const nextButton=document.getElementById("next");
+nextButton.disabled=true;
+nextButton.textContent=
 index===questions.length-1?"Lihat Hasil":"Soal Berikutnya";
 
 const area=document.getElementById("options");
 area.innerHTML="";
+
 q.o.forEach((v,i)=>{
 const b=document.createElement("button");
 b.className="option";
@@ -225,13 +258,21 @@ area.appendChild(b);
 function answer(choice){
 if(answered)return;
 answered=true;
+
 const q=questions[index];
 const correct=choice===q.a;
+
 if(correct)score++;
-results.push({category:q.c,correct:correct});
+
+results.push({
+category:q.c,
+difficulty:q.d,
+correct:correct
+});
 
 document.querySelectorAll(".option").forEach((b,i)=>{
 b.disabled=true;
+
 if(i===q.a)b.style.background="#bbf7d0";
 else if(i===choice)b.style.background="#fecaca";
 });
@@ -239,42 +280,116 @@ else if(i===choice)b.style.background="#fecaca";
 const f=document.getElementById("feedback");
 f.style.display="block";
 f.style.background=correct?"#dcfce7":"#fee2e2";
-f.innerHTML="<strong>"+(correct?"Benar!":"Belum tepat.")+
-"</strong><br>"+q.e+"<br><br><strong>Referensi:</strong> "+q.r;
+
+f.innerHTML=
+"<strong>"+(correct?"Benar!":"Belum tepat.")+
+"</strong><br>"+q.e+
+"<br><br><strong>Referensi:</strong> "+q.r;
+
 document.getElementById("next").disabled=false;
 }
 
 function next(){
 if(!answered)return;
+
 index++;
-if(index<questions.length)show();
-else finish();
+
+if(index<questions.length){
+show();
+}else{
+finish();
+}
+}
+
+function saveProgress(percent,groups){
+try{
+const key="taxaiProgress";
+let history=[];
+
+const stored=localStorage.getItem(key);
+
+if(stored){
+const parsed=JSON.parse(stored);
+if(Array.isArray(parsed)){
+history=parsed;
+}
+}
+
+const categoryLabel=selectedCategory==="Semua"
+?"Bank Soal (Semua Kategori)"
+:selectedCategory;
+
+history.push({
+date:new Date().toLocaleDateString("id-ID"),
+category:categoryLabel,
+correct:score,
+total:questions.length,
+score:percent,
+difficulty:selectedDifficulty,
+breakdown:groups
+});
+
+localStorage.setItem(key,JSON.stringify(history));
+
+return true;
+}catch(error){
+console.error("Gagal menyimpan hasil latihan:",error);
+return false;
+}
 }
 
 function finish(){
 document.getElementById("quiz").classList.add("hidden");
 document.getElementById("result").classList.remove("hidden");
+
 const percent=Math.round(score/questions.length*100);
+
 document.getElementById("score").textContent=
 score+" / "+questions.length+" ("+percent+"%)";
+
 document.getElementById("summary").textContent=
-percent>=80?"Sangat baik! Pertahankan pemahamanmu.":
-percent>=60?"Cukup baik. Tingkatkan lagi latihanmu.":
-"Terus belajar. Periksa kembali pembahasan setiap soal.";
+percent>=80
+?"Sangat baik! Pertahankan pemahamanmu."
+:percent>=60
+?"Cukup baik. Tingkatkan lagi latihanmu."
+:"Terus belajar. Periksa kembali pembahasan setiap soal.";
+
+document.getElementById("bar").style.width="100%";
 
 let groups={};
+
 results.forEach(r=>{
-if(!groups[r.category])groups[r.category]={total:0,correct:0};
+if(!groups[r.category]){
+groups[r.category]={total:0,correct:0};
+}
 groups[r.category].total++;
 if(r.correct)groups[r.category].correct++;
 });
+
 let html="<h3>Rekap per Kategori</h3>";
+
 Object.keys(groups).forEach(k=>{
-html+="<p><strong>"+k+":</strong> "+groups[k].correct+
-" benar dari "+groups[k].total+" soal</p>";
+const g=groups[k];
+const categoryPercent=Math.round(g.correct/g.total*100);
+
+html+="<p><strong>"+k+":</strong> "+
+g.correct+" benar dari "+g.total+
+" soal ("+categoryPercent+"%)</p>";
 });
+
 document.getElementById("breakdown").innerHTML=html;
+
+if(!saved){
+saved=true;
+const success=saveProgress(percent,groups);
+
+document.getElementById("saveStatus").textContent=
+success
+?"Hasil latihan berhasil disimpan di perangkat ini."
+:"Hasil latihan gagal disimpan. Periksa pengaturan browser.";
+}
 }
 </script>
+
 </body>
 </html>
