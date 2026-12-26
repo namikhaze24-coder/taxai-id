@@ -16,18 +16,18 @@ main{max-width:760px;margin:25px auto;padding:0 15px}
 select,button{padding:12px;border-radius:8px;border:1px solid #cbd5e1;font-size:15px}
 select{width:100%;margin:10px 0 15px}
 button{background:#087e8b;color:white;border:0;cursor:pointer;font-weight:bold}
-button:disabled{background:#94a3b8}
+button:disabled{background:#94a3b8;cursor:not-allowed}
 .option{display:block;width:100%;text-align:left;background:#f1f5f9;color:#172033;border:1px solid #dbe2ea;margin:10px 0}
 .option:hover{background:#dbeafe}
-.option.selected{border:2px solid #087e8b;background:#cffafe}
 #feedback{margin-top:15px;padding:14px;border-radius:8px;display:none;line-height:1.5}
 #progress{height:9px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin:12px 0}
-#bar{height:100%;width:0;background:#087e8b}
+#bar{height:100%;width:0;background:#087e8b;transition:width .2s}
 .small{color:#64748b;font-size:14px}
 .hidden{display:none}
 </style>
 </head>
 <body>
+
 <header>
 <h1>TaxAI-ID</h1>
 <p>Kuis dan latihan perpajakan Indonesia</p>
@@ -60,7 +60,9 @@ button:disabled{background:#94a3b8}
 <h2>Hasil Kuis</h2>
 <h1 id="score"></h1>
 <p id="summary"></p>
+<p class="small" id="saveStatus"></p>
 <button onclick="location.reload()">Ulangi Kuis</button>
+<a href="progress.html" style="display:inline-block;margin-left:8px;color:#087e8b">Lihat Progress</a>
 </section>
 </main>
 
@@ -164,61 +166,90 @@ e:"Kredit pajak adalah pajak yang telah dibayar atau dipotong/dipungut yang dapa
 ]
 };
 
-let questions=[], index=0, score=0, answered=false;
+let questions=[];
+let index=0;
+let score=0;
+let answered=false;
 
 function startQuiz(){
 const level=document.getElementById("level").value;
 questions=bank[level];
 index=0;
 score=0;
+
 document.getElementById("setup").classList.add("hidden");
 document.getElementById("result").classList.add("hidden");
 document.getElementById("quiz").classList.remove("hidden");
 document.getElementById("levelText").textContent="Tingkat: "+level;
+
 showQuestion();
 }
 
 function showQuestion(){
 answered=false;
 const q=questions[index];
-document.getElementById("number").textContent="Soal "+(index+1)+" dari "+questions.length;
+
+document.getElementById("number").textContent=
+"Soal "+(index+1)+" dari "+questions.length;
+
 document.getElementById("question").textContent=q.q;
-document.getElementById("bar").style.width=(index/questions.length*100)+"%";
+document.getElementById("bar").style.width=
+(index/questions.length*100)+"%";
+
 document.getElementById("feedback").style.display="none";
-document.getElementById("next").disabled=true;
-document.getElementById("next").textContent=index===questions.length-1?"Lihat Hasil":"Soal Berikutnya";
+
+const nextButton=document.getElementById("next");
+nextButton.disabled=true;
+nextButton.textContent=
+index===questions.length-1?"Lihat Hasil":"Soal Berikutnya";
+
 const area=document.getElementById("options");
 area.innerHTML="";
+
 q.o.forEach((option,i)=>{
 const btn=document.createElement("button");
 btn.className="option";
 btn.textContent=String.fromCharCode(65+i)+". "+option;
-btn.onclick=()=>chooseAnswer(i,btn);
+btn.onclick=()=>chooseAnswer(i);
 area.appendChild(btn);
 });
 }
 
-function chooseAnswer(choice,button){
+function chooseAnswer(choice){
 if(answered)return;
 answered=true;
+
 const q=questions[index];
 const correct=choice===q.a;
+
 if(correct)score++;
+
 document.querySelectorAll(".option").forEach((el,i)=>{
 el.disabled=true;
-if(i===q.a)el.style.background="#bbf7d0";
-else if(i===choice)el.style.background="#fecaca";
+
+if(i===q.a){
+el.style.background="#bbf7d0";
+}else if(i===choice){
+el.style.background="#fecaca";
+}
 });
+
 const feedback=document.getElementById("feedback");
 feedback.style.display="block";
 feedback.style.background=correct?"#dcfce7":"#fee2e2";
-feedback.innerHTML="<strong>"+(correct?"Benar!":"Belum tepat.")+"</strong><br>"+q.e;
+
+feedback.innerHTML=
+"<strong>"+(correct?"Benar!":"Belum tepat.")+
+"</strong><br>"+q.e;
+
 document.getElementById("next").disabled=false;
 }
 
 function nextQuestion(){
 if(!answered)return;
+
 index++;
+
 if(index<questions.length){
 showQuestion();
 }else{
@@ -226,15 +257,63 @@ showResult();
 }
 }
 
+function saveProgress(percent){
+try{
+let history=[];
+
+const stored=localStorage.getItem("taxaiProgress");
+
+if(stored){
+const parsed=JSON.parse(stored);
+if(Array.isArray(parsed)){
+history=parsed;
+}
+}
+
+history.push({
+date:new Date().toLocaleDateString("id-ID"),
+category:"Kuis Interaktif",
+correct:score,
+total:questions.length,
+score:percent
+});
+
+localStorage.setItem("taxaiProgress",JSON.stringify(history));
+
+return true;
+
+}catch(error){
+console.error("Gagal menyimpan hasil kuis:",error);
+return false;
+}
+}
+
 function showResult(){
 document.getElementById("quiz").classList.add("hidden");
 document.getElementById("result").classList.remove("hidden");
-document.getElementById("bar").style.width="100%";
+
 const percent=Math.round(score/questions.length*100);
-document.getElementById("score").textContent=score+" / "+questions.length+" ("+percent+"%)";
+
+document.getElementById("score").textContent=
+score+" / "+questions.length+" ("+percent+"%)";
+
 document.getElementById("summary").textContent=
-percent>=80?"Bagus! Pemahamanmu sudah cukup baik.":percent>=60?"Cukup baik. Terus tingkatkan pemahamanmu.":"Tetap semangat. Pelajari kembali materi dan coba lagi.";
+percent>=80
+?"Bagus! Pemahamanmu sudah cukup baik."
+:percent>=60
+?"Cukup baik. Terus tingkatkan pemahamanmu."
+:"Tetap semangat. Pelajari kembali materi dan coba lagi.";
+
+document.getElementById("bar").style.width="100%";
+
+const saved=saveProgress(percent);
+
+document.getElementById("saveStatus").textContent=
+saved
+?"Hasil latihan berhasil disimpan di perangkat ini."
+:"Hasil latihan belum berhasil disimpan. Periksa pengaturan browser.";
 }
 </script>
+
 </body>
 </html>
