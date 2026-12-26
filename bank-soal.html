@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Soal - TaxAI-ID</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#102a43;color:white;padding:25px 18px}
+header h1{margin:0 0 8px}
+header p{margin:0;color:#dbeafe}
+main{max-width:850px;margin:25px auto;padding:0 15px}
+.card{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 12px #0000000d}
+select,button{padding:12px;border-radius:8px;border:1px solid #cbd5e1;font-size:15px}
+select{width:100%;margin:8px 0 15px}
+button{background:#087e8b;color:white;border:0;cursor:pointer;font-weight:bold}
+button:disabled{background:#94a3b8;cursor:not-allowed}
+.option{display:block;width:100%;text-align:left;background:#f1f5f9;color:#172033;border:1px solid #dbe2ea;margin:10px 0}
+.option:hover{background:#dbeafe}
+#feedback{display:none;margin-top:16px;padding:15px;border-radius:9px;line-height:1.6}
+.small{color:#64748b;font-size:14px}
+.hidden{display:none}
+.tag{display:inline-block;background:#e0f2fe;color:#075985;padding:5px 9px;border-radius:20px;font-size:12px;margin:3px}
+#progress{height:9px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin:12px 0}
+#bar{height:100%;width:0;background:#087e8b}
+.notice{background:#fff7ed;padding:12px;border-radius:8px;font-size:13px;color:#9a3412;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+<h1>TaxAI-ID</h1>
+<p>Bank Soal dan Latihan Perpajakan Indonesia</p>
+</header>
+
+<main>
+<section class="card" id="setup">
+<h2>Bank Soal Perpajakan</h2>
+<p>Pilih bidang perpajakan dan tingkat kesulitan latihan.</p>
+
+<label>Kategori Soal</label>
+<select id="category">
+<option value="Semua">Semua Kategori</option>
+<option value="PPh 21">PPh Pasal 21</option>
+<option value="PPh Badan">PPh Badan</option>
+<option value="PPN">PPN</option>
+<option value="KUP">KUP</option>
+</select>
+
+<label>Tingkat Kesulitan</label>
+<select id="difficulty">
+<option value="Semua">Semua Tingkat</option>
+<option value="Dasar">Dasar</option>
+<option value="Menengah">Menengah</option>
+<option value="Lanjutan">Lanjutan</option>
+</select>
+
+<div class="notice">
+Bank soal versi awal. Pembahasan dan dasar hukum merupakan bahan belajar awal dan harus diperiksa terhadap peraturan terbaru sebelum digunakan sebagai acuan profesional.
+</div>
+<br>
+<button onclick="start()">Mulai Latihan</button>
+</section>
+
+<section class="card hidden" id="quiz">
+<div id="tags"></div>
+<p class="small" id="number"></p>
+<div id="progress"><div id="bar"></div></div>
+<h3 id="question"></h3>
+<div id="options"></div>
+<div id="feedback"></div>
+<br>
+<button id="next" onclick="next()" disabled>Soal Berikutnya</button>
+</section>
+
+<section class="card hidden" id="result">
+<h2>Hasil Latihan</h2>
+<h1 id="score"></h1>
+<p id="summary"></p>
+<div id="breakdown"></div>
+<button onclick="location.reload()">Kembali ke Bank Soal</button>
+</section>
+</main>
+
+<script>
+const bank=[
+{
+c:"PPh 21",d:"Dasar",
+q:"PPh Pasal 21 pada umumnya dikenakan atas penghasilan yang diterima oleh...",
+o:["Orang pribadi sehubungan pekerjaan, jasa, atau kegiatan","Badan usaha dari penjualan aset","Perusahaan dari kegiatan ekspor","Bank dari bunga deposito"],
+a:0,
+e:"PPh Pasal 21 berkaitan dengan penghasilan sehubungan pekerjaan, jasa, atau kegiatan yang diterima orang pribadi.",
+r:"UU PPh dan PMK 168 Tahun 2023."
+},
+{
+c:"PPh 21",d:"Menengah",
+q:"Apa tujuan penggunaan Tarif Efektif Rata-rata (TER) dalam penghitungan PPh Pasal 21?",
+o:["Menghapus kewajiban pajak pegawai","Menyederhanakan penghitungan pemotongan pajak masa tertentu","Menggantikan seluruh tarif progresif tahunan","Mengubah status PTKP pegawai"],
+a:1,
+e:"TER digunakan untuk menyederhanakan penghitungan pemotongan PPh Pasal 21 pada masa pajak selain masa pajak terakhir. Penghitungan masa pajak terakhir mengikuti mekanisme tersendiri.",
+r:"PP 58 Tahun 2023 dan PMK 168 Tahun 2023."
+},
+{
+c:"PPh 21",d:"Lanjutan",
+q:"Dalam penghitungan PPh Pasal 21 pegawai tetap pada masa pajak terakhir, prinsip yang digunakan adalah...",
+o:["Menggunakan TER tanpa rekonsiliasi","Menghitung kembali pajak berdasarkan penghasilan kena pajak setahun","Menggunakan tarif tunggal 0,5%","Menghapus seluruh pemotongan masa sebelumnya"],
+a:1,
+e:"Pada masa pajak terakhir dilakukan penghitungan kembali berdasarkan penghasilan kena pajak setahun dengan memperhitungkan pemotongan yang telah dilakukan pada masa sebelumnya.",
+r:"PMK 168 Tahun 2023."
+},
+{
+c:"PPh Badan",d:"Dasar",
+q:"Subjek pajak badan dalam negeri pada prinsipnya dikenai PPh atas...",
+o:["Penghasilan yang diterima atau diperoleh","Hanya penghasilan dari luar negeri","Hanya omzet penjualan","Hanya penghasilan berupa dividen"],
+a:0,
+e:"Wajib Pajak badan dalam negeri dikenai pajak atas penghasilan yang diterima atau diperoleh sesuai ketentuan UU PPh.",
+r:"UU Pajak Penghasilan."
+},
+{
+c:"PPh Badan",d:"Menengah",
+q:"Apa tujuan rekonsiliasi fiskal dalam penyusunan SPT Tahunan PPh Badan?",
+o:["Mengubah seluruh biaya menjadi aset","Menyesuaikan laba komersial dengan ketentuan perpajakan","Menghitung jumlah karyawan","Menghapus kewajiban pembukuan"],
+a:1,
+e:"Rekonsiliasi fiskal dilakukan untuk menyesuaikan laba atau rugi komersial dengan ketentuan perpajakan sehingga diperoleh penghasilan neto fiskal.",
+r:"UU PPh dan ketentuan pelaksanaannya."
+},
+{
+c:"PPh Badan",d:"Lanjutan",
+q:"Biaya yang menurut ketentuan perpajakan tidak dapat dikurangkan dari penghasilan bruto akan menyebabkan...",
+o:["Koreksi fiskal positif","Koreksi fiskal negatif","Penghapusan omzet","Kredit pajak bertambah"],
+a:0,
+e:"Biaya yang tidak dapat dikurangkan secara fiskal menambah laba fiskal melalui koreksi fiskal positif.",
+r:"Pasal 6 dan Pasal 9 UU PPh."
+},
+{
+c:"PPN",d:"Dasar",
+q:"PPN merupakan singkatan dari...",
+o:["Pajak Penghasilan Nasional","Pajak Pertambahan Nilai","Pajak Penjualan Negara","Penerimaan Perdagangan Nasional"],
+a:1,
+e:"PPN adalah Pajak Pertambahan Nilai atas konsumsi Barang Kena Pajak dan Jasa Kena Pajak sesuai ketentuan.",
+r:"UU PPN."
+},
+{
+c:"PPN",d:"Menengah",
+q:"Dalam mekanisme umum PPN, Pajak Keluaran merupakan...",
+o:["PPN yang dipungut oleh PKP ketika melakukan penyerahan BKP atau JKP","PPN yang dibayar ketika membeli barang","Pajak penghasilan perusahaan","Pajak atas penghasilan pegawai"],
+a:0,
+e:"Pajak Keluaran adalah PPN terutang yang wajib dipungut PKP atas penyerahan yang terutang PPN.",
+r:"UU PPN."
+},
+{
+c:"PPN",d:"Lanjutan",
+q:"Pengkreditan Pajak Masukan pada prinsipnya harus memperhatikan...",
+o:["Persyaratan formal dan material sesuai ketentuan","Keinginan pembeli saja","Jumlah seluruh omzet perusahaan","Jumlah karyawan tetap"],
+a:0,
+e:"Pajak Masukan dapat dikreditkan apabila memenuhi persyaratan yang ditentukan dalam peraturan PPN.",
+r:"UU PPN dan ketentuan pelaksanaannya."
+},
+{
+c:"KUP",d:"Dasar",
+q:"KUP merupakan singkatan dari...",
+o:["Ketentuan Umum dan Tata Cara Perpajakan","Ketentuan Usaha dan Keuangan Perusahaan","Kebijakan Umum Pembayaran","Ketentuan Utama Pajak"],
+a:0,
+e:"KUP adalah Ketentuan Umum dan Tata Cara Perpajakan.",
+r:"UU KUP."
+},
+{
+c:"KUP",d:"Menengah",
+q:"Apa yang dimaksud dengan self assessment system dalam perpajakan?",
+o:["Pajak dihitung sepenuhnya oleh bank","Wajib Pajak menghitung, memperhitungkan, membayar, dan melaporkan pajaknya sesuai ketentuan","Pajak selalu ditentukan oleh pemerintah daerah","Pajak dibayar tanpa pelaporan"],
+a:1,
+e:"Dalam sistem self assessment, Wajib Pajak diberikan kepercayaan untuk melaksanakan kewajiban perpajakannya sesuai ketentuan peraturan.",
+r:"UU KUP."
+},
+{
+c:"KUP",d:"Lanjutan",
+q:"Apa fungsi utama Surat Pemberitahuan (SPT)?",
+o:["Melaporkan penghitungan dan/atau pembayaran pajak serta informasi perpajakan yang diwajibkan","Menggantikan NPWP","Menjadi izin usaha","Menjadi bukti kepemilikan aset"],
+a:0,
+e:"SPT digunakan Wajib Pajak untuk melaporkan penghitungan dan/atau pembayaran pajak, objek pajak, bukan objek pajak, serta informasi yang diwajibkan.",
+r:"UU KUP."
+}
+];
+
+let questions=[],index=0,score=0,answered=false,results=[];
+
+function start(){
+const c=document.getElementById("category").value;
+const d=document.getElementById("difficulty").value;
+questions=bank.filter(x=>(c==="Semua"||x.c===c)&&(d==="Semua"||x.d===d));
+if(!questions.length){alert("Tidak ada soal pada pilihan tersebut.");return;}
+index=0;score=0;results=[];
+document.getElementById("setup").classList.add("hidden");
+document.getElementById("result").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+show();
+}
+
+function show(){
+answered=false;
+const q=questions[index];
+document.getElementById("tags").innerHTML=
+'<span class="tag">'+q.c+'</span><span class="tag">'+q.d+'</span>';
+document.getElementById("number").textContent=
+"Soal "+(index+1)+" dari "+questions.length;
+document.getElementById("question").textContent=q.q;
+document.getElementById("bar").style.width=(index/questions.length*100)+"%";
+document.getElementById("feedback").style.display="none";
+document.getElementById("next").disabled=true;
+document.getElementById("next").textContent=
+index===questions.length-1?"Lihat Hasil":"Soal Berikutnya";
+
+const area=document.getElementById("options");
+area.innerHTML="";
+q.o.forEach((v,i)=>{
+const b=document.createElement("button");
+b.className="option";
+b.textContent=String.fromCharCode(65+i)+". "+v;
+b.onclick=()=>answer(i);
+area.appendChild(b);
+});
+}
+
+function answer(choice){
+if(answered)return;
+answered=true;
+const q=questions[index];
+const correct=choice===q.a;
+if(correct)score++;
+results.push({category:q.c,correct:correct});
+
+document.querySelectorAll(".option").forEach((b,i)=>{
+b.disabled=true;
+if(i===q.a)b.style.background="#bbf7d0";
+else if(i===choice)b.style.background="#fecaca";
+});
+
+const f=document.getElementById("feedback");
+f.style.display="block";
+f.style.background=correct?"#dcfce7":"#fee2e2";
+f.innerHTML="<strong>"+(correct?"Benar!":"Belum tepat.")+
+"</strong><br>"+q.e+"<br><br><strong>Referensi:</strong> "+q.r;
+document.getElementById("next").disabled=false;
+}
+
+function next(){
+if(!answered)return;
+index++;
+if(index<questions.length)show();
+else finish();
+}
+
+function finish(){
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+const percent=Math.round(score/questions.length*100);
+document.getElementById("score").textContent=
+score+" / "+questions.length+" ("+percent+"%)";
+document.getElementById("summary").textContent=
+percent>=80?"Sangat baik! Pertahankan pemahamanmu.":
+percent>=60?"Cukup baik. Tingkatkan lagi latihanmu.":
+"Terus belajar. Periksa kembali pembahasan setiap soal.";
+
+let groups={};
+results.forEach(r=>{
+if(!groups[r.category])groups[r.category]={total:0,correct:0};
+groups[r.category].total++;
+if(r.correct)groups[r.category].correct++;
+});
+let html="<h3>Rekap per Kategori</h3>";
+Object.keys(groups).forEach(k=>{
+html+="<p><strong>"+k+":</strong> "+groups[k].correct+
+" benar dari "+groups[k].total+" soal</p>";
+});
+document.getElementById("breakdown").innerHTML=html;
+}
+</script>
+</body>
+</html>
